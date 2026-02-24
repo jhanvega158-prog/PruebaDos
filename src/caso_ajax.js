@@ -2,6 +2,13 @@ const { Builder, By, until } = require('selenium-webdriver');
 const chrome = require('selenium-webdriver/chrome');
 require('chromedriver');
 
+async function esperarElemento(driver, locator, tiempo = 10000) {
+    let elemento = await driver.wait(until.elementLocated(locator), tiempo);
+    await driver.wait(until.elementIsVisible(elemento), tiempo);
+    await driver.wait(until.elementIsEnabled(elemento), tiempo);
+    return elemento;
+}
+
 async function testAjaxLoader() {
 
     let options = new chrome.Options();
@@ -15,32 +22,20 @@ async function testAjaxLoader() {
 
     try {
         await driver.manage().window().maximize();
-
         await driver.get('https://webdriveruniversity.com/Ajax-Loader/index.html');
 
         const inicio = Date.now();
 
-        let boton = await driver.wait(
-            until.elementLocated(By.id('button1')),
-            15000
-        );
-
-        await driver.wait(until.elementIsVisible(boton), 15000);
-        await driver.wait(until.elementIsEnabled(boton), 15000);
+        let boton = await esperarElemento(driver, By.id('button1'), 15000);
 
         const fin = Date.now();
-        console.log("Tiempo de carga:", (fin - inicio) / 100000, "segundos");
+        console.log("Tiempo de carga:", (fin - inicio) / 1000, "segundos");
 
         await boton.click();
 
-        let modal = await driver.wait(
-            until.elementLocated(By.className('modal-content')),
-            10000
-        );
+        let modal = await esperarElemento(driver, By.className('modal-content'), 10000);
 
-        await driver.wait(until.elementIsVisible(modal), 1000000);
-
-        console.log(" Modal mostrado");
+        console.log(" Modal mostrado correctamente");
 
     } finally {
         await driver.quit();
